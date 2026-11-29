@@ -36,6 +36,19 @@ const faqItems = about.faq.items.map((item) => ({
   </Section>
 
   <Section padding="lg" width="7xl">
+    <div class="score-film">
+      <SectionHeader title={about.film.title} subtitle={about.film.lead} />
+      <div>
+        <video class="score-film__video" controls playsinline preload="none" width="1080" height="1350" poster={about.film.poster} aria-label={about.film.label} aria-describedby="score-film-text">
+          <source src={about.film.src} type="video/mp4" />
+          <track kind="captions" src={about.film.captions} srclang="en" label="English" />
+        </video>
+        <p id="score-film-text" class="sr-only">{about.film.transcript}</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section padding="lg" width="7xl">
     <div class="faq-split">
       <SectionHeader title={about.faq.title} />
       <div class="faq-split__list">

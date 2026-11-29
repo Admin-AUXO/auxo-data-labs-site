@@ -1,6 +1,16 @@
 export const auxoScoreAbout = {
   title: "Five checks. One score.",
   lead: "Ten questions on how your company uses AI today.",
+  film: {
+    title: "Your data deserves a check-up.",
+    lead: "Six vitals show how healthy your data is, and which one to fix first. The AUXO Score looks at your AI set-up.",
+    src: "/video/data-vitals.mp4",
+    poster: "/video/data-vitals-poster.jpg",
+    captions: "/video/data-vitals.vtt",
+    label: "Film, 24 seconds, with music and no speech",
+    transcript:
+      "You get a check-up. Your data doesn't. Your health report tells you what to fix first. Your company's data never gets one. So we built one. Accurate: is it correct? Complete: is anything missing? Consistent: does it agree? Timely: is it current? Trusted: do people rely on it? Secure: is it protected? Could you get it back? Six vitals. One to fix first. What's your score? auxodata.com",
+  },
   faq: {
     title: "About the AUXO Score.",
     items: [

@@ -1008,3 +1008,27 @@ html[data-motion="off"] .score *::after {
   inline-size: 1.05rem;
   margin-block-start: 0.15rem;
 }
+
+.score-film {
+  align-items: center;
+  display: grid;
+  gap: 2rem;
+}
+
+.score-film__video {
+  background: var(--color-neutral-950);
+  block-size: auto;
+  border: 1px solid var(--border);
+  display: block;
+  inline-size: min(100%, 26rem);
+}
+
+@media (width >= 56rem) {
+  .score-film {
+    grid-template-columns: 1fr auto;
+  }
+
+  .score-film__video {
+    inline-size: 26rem;
+  }
+}
