@@ -145,8 +145,8 @@ export const homeContent: HomeContent = {
     statAccent: "63%",
     statFootnoteId: "ref-gartner-ai-data",
     cta: { text: "Take the AUXO Score", href: "/auxo-score/" },
-    reassurance: "Ten questions. About 3 minutes. No sign-up.",
-    reassuranceAccent: "No sign-up.",
+    reassurance: "Ten questions. About 3 minutes. Result by email.",
+    reassuranceAccent: "Result by email.",
   },
   logos: {
     label: "Tools we use",
@@ -227,7 +227,7 @@ export const homeContent: HomeContent = {
       {
         title: "Where would we start?",
         body:
-          '<p>The AUXO Score. Ten questions, about three minutes, no sign-up. It tells you <em class="hl-glow">which of the four fixes you are missing</em> before you spend anything.</p>',
+          '<p>The AUXO Score. Ten questions, about three minutes, result by email. It tells you <em class="hl-glow">which of the four fixes you are missing</em> before you spend anything.</p>',
       },
     ],
     cta: { text: "Take the AUXO Score", href: "/auxo-score/" },

@@ -3,7 +3,7 @@ export const auxoScoreAbout = {
   lead: "Ten questions on how your company uses AI today.",
   film: {
     title: "Your data deserves a check-up.",
-    lead: "Six vitals show how healthy your data is, and which one to fix first. The AUXO Score looks at your AI set-up.",
+    lead: "Start with the AUXO Score for your AI set-up. Underneath it sits your data: six vitals, reviewed in a Deep-dive audit, with the one to fix first.",
     src: "/video/data-vitals.mp4",
     poster: "/video/data-vitals-poster.jpg",
     captions: "/video/data-vitals.vtt",
@@ -33,6 +33,11 @@ export const auxoScoreAbout = {
         question: "What happens after I get my score?",
         answer:
           "You see the score, the band and the first fix on screen, and we email the report. Next, apply for a data diagnostic: a 30-minute call and written next steps.",
+      },
+      {
+        question: "How do the six vitals fit with the Score?",
+        answer:
+          "The Score is a quick self-check of how you use AI. The six vitals are about the data itself: accurate, complete, consistent, timely, trusted and secure. We review all six on your systems in a Deep-dive audit.",
       },
     ],
   },

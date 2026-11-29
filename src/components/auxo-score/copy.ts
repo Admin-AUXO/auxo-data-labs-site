@@ -45,7 +45,7 @@ export const SCORE_COPY: ScoreCopy = {
   meta: {
     title: "AI readiness assessment: the AUXO Score",
     description:
-      "An AI readiness assessment in 10 questions. Five checks on your AI set-up, a score out of 100, about 3 minutes. No sign-up.",
+      "An AI readiness assessment in 10 questions. Five checks on your AI set-up, a score out of 100, about 3 minutes. Result on screen and by email.",
   },
   intro: {
     default: {
