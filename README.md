@@ -9,7 +9,7 @@ Marketing site for AUXO Data Labs, an end-to-end data and AI service platform fo
 - **Tailwind CSS v4** — CSS-first; design tokens in `src/styles/tokens.css`
 - **Pagefind** — client-side search (lazy-loaded)
 - **GTM / GA4** — loaded deferred (first interaction or 2.5s after load); Consent Mode v2 inline
-- **Playwright** — smoke and accessibility tests; **Vitest** — AUXO Score unit tests
+- **Playwright** — smoke, accessibility and analytics tests; **Vitest** — AUXO Score, lead and payment unit tests
 
 ## Getting started
 
@@ -31,7 +31,7 @@ npm run dev      # http://localhost:4340
 | `npm run lint` | type-check + CSS + JS lint |
 | `npm run validate` | lint + build |
 | `npm run test` | Playwright tests |
-| `npm run test:unit` | Vitest unit tests (AUXO Score) |
+| `npm run test:unit` | Vitest unit tests (AUXO Score, leads, payments) |
 | `npm run icons` | Regenerate favicon/PWA icons from `public/favicon.svg` |
 | `npm run wallet` | Build business-card Wallet passes ([`docs/business-card/wallet.md`](docs/business-card/wallet.md)) |
 
@@ -50,7 +50,7 @@ src/
   content/      Blog posts (MDX)
 public/         Static files: fonts, icons, vCards, robots/llms/ai/humans txt
 scripts/        Icon and Wallet pass generators
-tests/          Playwright specs; tests/auxo-score/ for Vitest
+tests/          Playwright specs; Vitest in tests/auxo-score/, tests/lead/ and tests/pay/
 docs/           AUXO Score, lead pipeline, business card (Wallet notes, /v QR print files), colour palette
 ```
 

@@ -59,4 +59,4 @@ The page (noindex, not in the sitemap) shows the client, what the deposit covers
 
 ## GA4 events
 
-`score_start`, `score_complete`, `application_submit` (`stage`, `band`, `tool`), `booking_open`, and `booking_made` (Measurement Protocol, from the bookings script). The site pushes `campaign`, `source` and `poster`; GTM sends them to GA4 as `lead_campaign`, `lead_source` and `lead_poster`, because GA4 can read plain `campaign`/`source` event params as traffic source. Key events: `application_submit`, `booking_made`. GTM container version 6.
+`score_start`, `score_complete`, `application_submit` (`stage`, `band`, `tool`), `booking_open`, and `booking_made` (Measurement Protocol, from the bookings script). The site pushes `campaign`, `source` and `poster`; GTM sends them to GA4 as `lead_campaign`, `lead_source` and `lead_poster`, because GA4 can read plain `campaign`/`source` event params as traffic source. Key events: `application_submit`, `booking_made`. GTM container version 7, published 1 Jan 2027.
