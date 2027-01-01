@@ -1,5 +1,6 @@
 import { WEEKLY_CAP, googleToken, readInbound, sendEmail, spotsLeft } from "../lib/services.mts";
 import { nurture } from "../lib/emails.mts";
+import { report } from "../lib/report.mts";
 
 const DAY = 86400e3;
 const COL = { received: 0, type: 1, email: 3, score: 7, band: 8, notes: 18 };
@@ -9,7 +10,7 @@ const STEPS: { step: 1 | 2 | 3; day: number; tag: string }[] = [
   { step: 3, day: 6, tag: "Nurture 3 sent" },
 ];
 
-export default async () => {
+const run = async () => {
   const sheetId = process.env.PIPELINE_SHEET_ID;
   if (!sheetId || !process.env.GOOGLE_SERVICE_ACCOUNT) return new Response("not configured", { status: 500 });
   const token = await googleToken("https://www.googleapis.com/auth/spreadsheets");
@@ -33,7 +34,7 @@ export default async () => {
       updates.push({ range: `Inbound!S${i + 1}`, values: [[[notes, `${due.tag} ${new Date().toISOString().slice(0, 10)}`].filter(Boolean).join("; ")]] });
       applied.add(email);
     } catch (e) {
-      console.error(String(e));
+      await report("followups", e);
     }
   }
 
@@ -46,5 +47,11 @@ export default async () => {
   }
   return new Response(JSON.stringify({ sent: updates.length, left }), { headers: { "Content-Type": "application/json" } });
 };
+
+export default () =>
+  run().catch(async (e) => {
+    await report("followups", e);
+    throw e;
+  });
 
 export const config = { schedule: "0 6 * * *" };

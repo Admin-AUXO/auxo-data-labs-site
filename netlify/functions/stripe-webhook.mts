@@ -1,4 +1,5 @@
 import { settleSession, verifyStripeSignature } from "../lib/proposals.mts";
+import { report } from "../lib/report.mts";
 
 export default async (req: Request) => {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -12,7 +13,7 @@ export default async (req: Request) => {
     }
     return new Response(null, { status: 200 });
   } catch (e) {
-    console.error(String(e));
+    await report("stripe-webhook", e);
     return new Response(null, { status: 500 });
   }
 };

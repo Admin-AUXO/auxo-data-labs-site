@@ -26,6 +26,7 @@ UTM tags are captured on every page load (`captureUtm` in `src/lib/auxo-score/st
 | `PIPELINE_SHEET_ID` | `<kept out of this public repo>` |
 | `SEQUENZY_API_KEY` | API key for the AUXO company in Sequenzy (not the Neurostellar one) |
 | `SEQUENZY_FROM` | `AUXO <hello@auxodata.com>` (auxodata.com is a verified Sequenzy sending domain) |
+| `SENTRY_DSN` | Not set. When set, `netlify/lib/report.mts` sends function errors to Sentry with emails, links and long ids removed. `lead.mts` is not connected. Add Sentry to the privacy policy first |
 
 If the Inbound write fails, `/api/lead` tries once more after a second. If that fails too, it emails the full row to ajay@auxodata.com (`leadAlert` in `netlify/lib/emails.mts`) so the lead can be added by hand. A write that succeeded but lost its reply can leave a duplicate row.
 

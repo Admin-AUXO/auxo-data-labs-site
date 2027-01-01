@@ -1,4 +1,5 @@
 import { findProposal, markProposal, minorUnits, publicView, stripe } from "../lib/proposals.mts";
+import { report } from "../lib/report.mts";
 
 const SITE = process.env.URL ?? "https://auxodata.com";
 const json = (status: number, body: unknown) =>
@@ -47,7 +48,7 @@ export default async (req: Request) => {
 
     return json(405, { ok: false });
   } catch (e) {
-    console.error(String(e));
+    await report("pay", e);
     return json(502, { ok: false });
   }
 };

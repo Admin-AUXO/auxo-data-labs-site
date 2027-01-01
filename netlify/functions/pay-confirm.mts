@@ -1,4 +1,5 @@
 import { settleSession, stripe } from "../lib/proposals.mts";
+import { report } from "../lib/report.mts";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
@@ -11,7 +12,7 @@ export default async (req: Request) => {
     const { paid, client, id } = await settleSession(session);
     return json(200, { ok: true, paid, client, id });
   } catch (e) {
-    console.error(String(e));
+    await report("pay-confirm", e);
     return json(502, { ok: false });
   }
 };
