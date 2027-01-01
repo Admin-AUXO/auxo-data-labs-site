@@ -4,7 +4,7 @@ Marketing site for AUXO Data Labs, an end-to-end data and AI service platform fo
 
 ## Stack
 
-- **Astro 6** — static output, prerendered pages, view transitions (`ClientRouter`)
+- **Astro 7** — static output, prerendered pages, view transitions (`ClientRouter`)
 - **TypeScript**
 - **Tailwind CSS v4** — CSS-first; design tokens in `src/styles/tokens.css`
 - **Pagefind** — client-side search (lazy-loaded)
@@ -13,7 +13,7 @@ Marketing site for AUXO Data Labs, an end-to-end data and AI service platform fo
 
 ## Getting started
 
-Node 22.12+.
+Node 22.23.4+.
 
 ```bash
 npm install

@@ -12,6 +12,7 @@ const srcDir = fileURLToPath(new URL('./src', import.meta.url));
 export default defineConfig({
   site: 'https://auxodata.com',
   output: 'static',
+  compressHTML: true,
   redirects: {
     '/v': '/hello/',
     '/contact': '/apply/',
