@@ -82,8 +82,8 @@ describe("lead sheet failure", () => {
     alertStatus = 500;
     expect((await post()).status).toBe(200);
     expect(reports).toHaveLength(2);
-    expect(reports.join()).toContain('"function":"lead-sheet"');
-    expect(reports.join()).toContain('"function":"lead-alert"');
+    expect(reports.join()).toContain('"endpoint":"lead-sheet"');
+    expect(reports.join()).toContain('"endpoint":"lead-alert"');
     expect(reports.join()).not.toMatch(/sara|khan/i);
   });
 });

@@ -27,7 +27,7 @@ describe("report", () => {
     expect(sent[0].url).toBe("https://o1.ingest.example.com/api/42/envelope/");
     expect(new Headers(sent[0].init.headers).get("X-Sentry-Auth")).toContain("sentry_key=abc");
     expect(event().exception.values).toEqual([{ type: "Error", value: "sheet read 500" }]);
-    expect(event().tags).toEqual({ function: "pay" });
+    expect(event().tags).toEqual({ endpoint: "pay" });
     const [, item, payload] = String(sent[0].init.body).split("\n");
     expect(JSON.parse(item).length).toBe(Buffer.byteLength(payload));
   });
@@ -55,6 +55,6 @@ describe("report", () => {
     vi.stubEnv("PIPELINE_SHEET_ID", "");
     const res = await spots();
     expect(await res.json()).toEqual({ cap: 10, left: null });
-    expect(event().tags).toEqual({ function: "spots" });
+    expect(event().tags).toEqual({ endpoint: "spots" });
   });
 });

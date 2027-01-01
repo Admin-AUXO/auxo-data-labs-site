@@ -23,7 +23,7 @@ export async function report(where: string, error: unknown) {
       platform: "node",
       level: "error",
       environment: process.env.CONTEXT ?? "production",
-      tags: { function: where },
+      tags: { endpoint: where },
       fingerprint: [where, type, value],
       exception: { values: [{ type, value }] },
     });
