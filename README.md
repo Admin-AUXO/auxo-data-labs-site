@@ -94,6 +94,12 @@ GTM `GTM-5TKFHDH5` feeds GA4 `G-WBMKHRWS7Z`. Events are pushed to `dataLayer` wi
 
 A new event reaches GA4 only after a matching trigger and tag are published in GTM.
 
+- **Live host only:** Tag Manager loads on `auxodata.com` and `www.auxodata.com`. Local, staging and Netlify preview visits send nothing.
+- **Payment pages:** the query string is removed from every `/pay/` address sent to analytics. A new page with an ID in its address must be added to `PRIVATE_QUERY` in `src/config/analytics.ts`.
+- **Not a call to action:** add `data-no-cta` to a `.btn` that should not count as `cta_click`, as the cookie buttons do.
+
+`tests/analytics.spec.ts` checks all three.
+
 ## AUXO Score
 
 The `/auxo-score/` test is documented in [`docs/auxo-score/README.md`](docs/auxo-score/README.md). `/self-check/` 301s to it.

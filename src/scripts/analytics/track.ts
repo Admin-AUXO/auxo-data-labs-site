@@ -1,8 +1,10 @@
+import { PRIVATE_QUERY } from "../../config/analytics";
 import { captureUtm } from "../../lib/auxo-score/storage";
 
 type Params = Record<string, unknown>;
 interface DataLayerWindow extends Window {
   dataLayer?: Record<string, unknown>[];
+  gtag?: (...args: unknown[]) => void;
 }
 
 const FILE_RE =
@@ -39,13 +41,17 @@ function elementSelector(el: Element | null): string {
 }
 
 function pageView(): void {
+  const page = {
+    page_location: location.href.replace(PRIVATE_QUERY, "$1"),
+    page_referrer: prevUrl ?? document.referrer.replace(PRIVATE_QUERY, "$1"),
+  };
+  (window as DataLayerWindow).gtag?.("set", page);
   track("page_view", {
-    page_path: location.pathname + location.search,
-    page_location: location.href,
+    page_path: (location.pathname + location.search).replace(PRIVATE_QUERY, "$1"),
     page_title: document.title,
-    page_referrer: prevUrl ?? document.referrer,
+    ...page,
   });
-  prevUrl = location.href;
+  prevUrl = page.page_location;
 }
 
 function onClick(e: MouseEvent): void {
