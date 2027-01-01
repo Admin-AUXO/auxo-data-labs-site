@@ -9,6 +9,7 @@ let sheetStatuses: number[];
 let alertStatus: number;
 let appends: number;
 let mails: { to: string; html: string }[];
+let reports: string[];
 
 const post = () => handler(new Request("https://auxodata.com/api/lead", { method: "POST", body: JSON.stringify(lead) }));
 const alerts = () => mails.filter((m) => m.to === "ajay@auxodata.com");
@@ -18,6 +19,7 @@ beforeEach(() => {
   alertStatus = 200;
   appends = 0;
   mails = [];
+  reports = [];
   vi.stubGlobal("setTimeout", (fn: () => void) => fn());
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubEnv("PIPELINE_SHEET_ID", "sheet");
@@ -26,6 +28,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     if (url.includes("oauth2.googleapis.com")) return Response.json({ access_token: "t" });
     if (url.includes("sheets.googleapis.com")) return new Response("{}", { status: sheetStatuses[appends++] ?? 200 });
+    if (url.includes("/envelope/")) reports.push(String(init.body));
     if (url.includes("/transactional/send")) {
       const mail = JSON.parse(String(init.body));
       mails.push(mail);
@@ -71,5 +74,16 @@ describe("lead sheet failure", () => {
     const res = await post();
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true, emailed: true });
+  });
+
+  it("reports the failed write and the failed alert without the lead's details", async () => {
+    vi.stubEnv("SENTRY_DSN", "https://abc@o1.ingest.example.com/42");
+    sheetStatuses = [503, 503];
+    alertStatus = 500;
+    expect((await post()).status).toBe(200);
+    expect(reports).toHaveLength(2);
+    expect(reports.join()).toContain('"function":"lead-sheet"');
+    expect(reports.join()).toContain('"function":"lead-alert"');
+    expect(reports.join()).not.toMatch(/sara|khan/i);
   });
 });

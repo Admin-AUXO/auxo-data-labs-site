@@ -1,4 +1,5 @@
 import { applicationConfirmation, leadAlert, scoreReport } from "../lib/emails.mts";
+import { report } from "../lib/report.mts";
 import { googleToken, sendEmail } from "../lib/services.mts";
 
 type Lead = {
@@ -155,8 +156,8 @@ export default async (req: Request) => {
   ]);
   const sheetOk = results[0].status === "fulfilled";
   const emailed = results[2].status === "fulfilled";
-  for (const r of results) if (r.status === "rejected") console.error(String(r.reason));
-  if (!sheetOk) await sendEmail(ALERT_TO, leadAlert(row), "lead-sheet-alert", `lead-alert-${lead.email}-${row[0]}`).catch((e) => console.error(`lead alert: ${e}`));
+  if (!sheetOk) await sendEmail(ALERT_TO, leadAlert(row), "lead-sheet-alert", `lead-alert-${lead.email}-${row[0]}`).catch((e) => report("lead-alert", e));
+  await Promise.all(results.map((r, i) => r.status === "rejected" && report(["lead-sheet", "lead-subscriber", "lead-email"][i], r.reason)));
   return json(sheetOk || emailed ? 200 : 502, { ok: sheetOk || emailed, emailed }, origin);
 };
 
