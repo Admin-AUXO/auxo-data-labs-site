@@ -1,4 +1,4 @@
-import { applicationConfirmation, scoreReport } from "../lib/emails.mts";
+import { applicationConfirmation, leadAlert, scoreReport } from "../lib/emails.mts";
 import { googleToken, sendEmail } from "../lib/services.mts";
 
 type Lead = {
@@ -25,6 +25,8 @@ type Lead = {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TYPES = new Set(["score", "application"]);
 const SHEET_RANGE = "Inbound!A:S";
+const SHEET_RETRY_MS = 1000;
+const ALERT_TO = "ajay@auxodata.com";
 const ALLOWED_ORIGINS = ["https://auxodata.com", "https://www.auxodata.com"];
 
 const clip = (v: unknown, n = 300) => String(v ?? "").trim().slice(0, n);
@@ -144,13 +146,17 @@ export default async (req: Request) => {
         });
   const idem = `${lead.type}-${lead.email}-${new Date().toISOString().slice(0, 13)}`;
   const results = await Promise.allSettled([
-    appendRow(row),
+    appendRow(row).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, SHEET_RETRY_MS));
+      return appendRow(row);
+    }),
     upsertSubscriber(lead),
     sendEmail(lead.email, mail, lead.type === "application" ? "founder-review-confirmation" : "auxo-score-report", idem),
   ]);
   const sheetOk = results[0].status === "fulfilled";
   const emailed = results[2].status === "fulfilled";
   for (const r of results) if (r.status === "rejected") console.error(String(r.reason));
+  if (!sheetOk) await sendEmail(ALERT_TO, leadAlert(row), "lead-sheet-alert", `lead-alert-${lead.email}-${row[0]}`).catch((e) => console.error(`lead alert: ${e}`));
   return json(sheetOk || emailed ? 200 : 502, { ok: sheetOk || emailed, emailed }, origin);
 };
 

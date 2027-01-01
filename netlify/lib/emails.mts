@@ -68,6 +68,20 @@ ${button(BOOKING, "Pick a time")}
   };
 }
 
+const INBOUND_COLUMNS = ["Received (UTC)", "Type", "Name", "Email", "Website", "Size or stage", "Number", "Score", "Band", "Tool", "Newsletter", "UTM source", "UTM medium", "UTM campaign", "UTM content", "Stage", "Page"];
+
+export function leadAlert(row: string[]) {
+  const lines = INBOUND_COLUMNS.map((label, i) => `<li style="margin:0 0 6px"><b style="color:#0a0a0a">${label}:</b> ${esc(row[i] || "-")}</li>`).join("");
+  const preview = "Two tries failed. Add this row to the Inbound tab by hand.";
+  return {
+    subject: "A website lead did not reach the Inbound tab",
+    preview,
+    html: shell(preview, `<h1 style="font-size:24px;line-height:1.25;margin:0 0 18px;color:#0a0a0a">Add this lead by hand</h1>
+<p style="margin:0 0 14px">Writing to the pipeline sheet failed twice. The details are below, in column order.</p>
+<ul style="margin:0;padding-left:20px">${lines}</ul>`),
+  };
+}
+
 type Nurture = { total: number | string; band: string; left: number | null; cap: number };
 
 const spotsLine = (n: Nurture) =>

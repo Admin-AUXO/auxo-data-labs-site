@@ -27,7 +27,9 @@ UTM tags are captured on every page load (`captureUtm` in `src/lib/auxo-score/st
 | `SEQUENZY_API_KEY` | API key for the AUXO company in Sequenzy (not the Neurostellar one) |
 | `SEQUENZY_FROM` | `AUXO <hello@auxodata.com>` (auxodata.com is a verified Sequenzy sending domain) |
 
-Without the Google variables the function returns 502 and the form shows its error message. Without Sequenzy it still writes the sheet.
+If the Inbound write fails, `/api/lead` tries once more after a second. If that fails too, it emails the full row to ajay@auxodata.com (`leadAlert` in `netlify/lib/emails.mts`) so the lead can be added by hand. A write that succeeded but lost its reply can leave a duplicate row.
+
+The visitor sees the error message (502) only when both the sheet and their own email fail, for example with neither service configured. The alert goes through Sequenzy, so if Sequenzy is down as well, the function log is the only record. Without Sequenzy the function still writes the sheet.
 
 ## Sequenzy tags
 
@@ -35,11 +37,12 @@ Without the Google variables the function returns 502 and the form shows its err
 
 ## Emails
 
-All three are sent from code as direct content (`netlify/lib/emails.mts`), from `hello@auxodata.com`, replies to `hello@`. No Sequenzy templates or automations are needed. Vignesh still sends a personal reply to every applicant within one business day.
+All of these are sent from code as direct content (`netlify/lib/emails.mts`), from `hello@auxodata.com`, replies to `hello@`. No Sequenzy templates or automations are needed. Vignesh still sends a personal reply to every applicant within one business day.
 
 - Score report: on the Score email step.
 - Applicant confirmation: on application.
 - Nurture week: daily function above.
+- Lead alert, to Ajay only: when a lead cannot be written to the Inbound tab.
 
 The newsletter goes to the `newsletter` tag only, as a Sequenzy campaign every 2 weeks, segmented by band.
 
