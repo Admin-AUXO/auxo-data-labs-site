@@ -314,13 +314,11 @@ export function initAuxoScore(): void {
       btn.disabled = true;
       btn.textContent = "Sending…";
       say("");
-      const focus = FOCUS[r.weakest];
       const res = await fetch(LEAD_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "score", email, total: r.total, band: r.band.name, bandLine: r.band.line,
-          weakest: r.weakest, why: focus.why, steps: focus.steps, good: focus.good,
+          type: "score", email, total: r.total, weakest: r.weakest,
           newsletter, page: ctx.page,
           utm: { source: utm.source, medium: utm.medium, campaign: utm.campaign, content: utm.content },
         }),

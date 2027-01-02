@@ -1,4 +1,6 @@
-import { applicationConfirmation, leadAlert, scoreReport } from "../lib/emails.mts";
+import { BANDS, DIMENSIONS } from "../../src/lib/auxo-score/scoring.ts";
+import type { Dimension } from "../../src/lib/auxo-score/types.ts";
+import { applicationConfirmation, leadAlert, scoreReport, splitName } from "../lib/emails.mts";
 import { report } from "../lib/report.mts";
 import { googleToken, sendEmail } from "../lib/services.mts";
 
@@ -11,11 +13,7 @@ type Lead = {
   number?: string;
   total?: number | string;
   band?: string;
-  bandLine?: string;
   weakest?: string;
-  why?: string;
-  steps?: string[];
-  good?: string;
   tool?: string;
   newsletter?: boolean;
   page?: string;
@@ -65,14 +63,14 @@ async function upsertSubscriber(lead: Lead) {
   if (lead.band) tags.push(`band-${slug(lead.band)}`);
   if (lead.newsletter) tags.push("newsletter");
   if (lead.utm?.campaign) tags.push(`campaign-${slug(lead.utm.campaign)}`);
-  const [firstName, ...rest] = clip(lead.name, 120).split(/\s+/);
+  const { first, last } = splitName(lead.name);
   const res = await fetch("https://api.sequenzy.com/api/v1/subscribers", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       email: lead.email,
-      firstName: firstName || undefined,
-      lastName: rest.join(" ") || undefined,
+      firstName: first || undefined,
+      lastName: last || undefined,
       tags,
       duplicateStrategy: "merge",
       enrollInSequences: true,
@@ -110,6 +108,14 @@ export default async (req: Request) => {
   if (lead.type === "application" && (!clip(lead.name) || !clip(lead.website) || !clip(lead.stage))) {
     return json(400, { ok: false }, origin);
   }
+  const total = Number(lead.total);
+  const weakest = lead.weakest as Dimension;
+  if (lead.type === "score") {
+    if (lead.total !== total || !Number.isInteger(total) || total < 0 || total > 100 || !DIMENSIONS.includes(weakest)) {
+      return json(400, { ok: false }, origin);
+    }
+    lead.band = BANDS.find((b) => total >= b.min)!.name;
+  }
 
   const row = [
     new Date().toISOString().replace("T", " ").slice(0, 19),
@@ -136,15 +142,7 @@ export default async (req: Request) => {
   const mail =
     lead.type === "application"
       ? applicationConfirmation({ name: lead.name })
-      : scoreReport({
-          total: clip(lead.total, 5),
-          band: clip(lead.band, 20) || "Your result",
-          bandLine: clip(lead.bandLine, 400),
-          weakest: clip(lead.weakest, 40),
-          why: clip(lead.why, 600),
-          steps: (Array.isArray(lead.steps) ? lead.steps : []).map((x) => clip(x, 300)),
-          good: clip(lead.good, 400),
-        });
+      : scoreReport(total, weakest);
   const idem = `${lead.type}-${lead.email}-${new Date().toISOString().slice(0, 13)}`;
   const results = await Promise.allSettled([
     appendRow(row).catch(async () => {
@@ -161,4 +159,7 @@ export default async (req: Request) => {
   return json(sheetOk || emailed ? 200 : 502, { ok: sheetOk || emailed, emailed }, origin);
 };
 
-export const config = { path: "/api/lead" };
+export const config = {
+  path: "/api/lead",
+  rateLimit: { windowLimit: 5, windowSize: 180, aggregateBy: ["ip", "domain"] },
+};

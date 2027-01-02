@@ -6,7 +6,7 @@ Post → AUXO Score (work email before the result) → Apply for a data diagnost
 
 | Step | Site code | Writes |
 |---|---|---|
-| Score email step | `src/components/auxo-score/controller.ts` | `/api/lead` type `score`, with the band, first fix and steps |
+| Score email step | `src/components/auxo-score/controller.ts` | `/api/lead` type `score`, with the score and weakest area only. The function works out the band and wording itself, so a request cannot put its own text in the email |
 | Application | `src/scripts/forms/contact.ts` | `/api/lead` type `application`, then shows the booking iframe |
 | `/api/lead` | `netlify/functions/lead.mts` | Row in "AUXO GTM Pipeline 2026" → tab **Inbound**; Sequenzy subscriber with tags; the Score report or the applicant confirmation email |
 | Nurture week | `netlify/functions/followups.mts` (daily, 06:00 UTC) | Score takers who haven't applied get three emails: day 2 business blog, day 4 technical blog, day 6 "What happens on a data diagnostic" (swap for the Neurostellar case study once approved). Each ends with Apply and the live places-left count. Marks "Nurture N sent" in Notes |
@@ -29,6 +29,8 @@ UTM tags are captured on every page load (`captureUtm` in `src/lib/auxo-score/st
 | `SENTRY_DSN` | Key of the Sentry project `auxodata-site`, set 1 Jan 2027. `netlify/lib/report.mts` sends function errors to Sentry with emails, links and long ids removed. The `endpoint` tag names the function that failed; Sentry drops a tag called `function`. Every function is connected, `lead.mts` included. Use a key from the European Union organisation only: the privacy policy says the reports are stored there |
 
 If the Inbound write fails, `/api/lead` tries once more after a second. If that fails too, it emails the full row to ajay@auxodata.com (`leadAlert` in `netlify/lib/emails.mts`) so the lead can be added by hand. A write that succeeded but lost its reply can leave a duplicate row.
+
+`/api/lead` takes 5 requests per IP address every 3 minutes; Netlify answers the rest with a 429 (`rateLimit` in the function's `config`). People behind one office connection share that allowance. Netlify's Free plan allows [2 such rules per project](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/), and this is the first. An invalid rule does not fail a deploy, so look for it in the post-processing part of the deploy log.
 
 The visitor sees the error message (502) only when both the sheet and their own email fail, for example with neither service configured. The alert goes through Sequenzy, so if Sequenzy is down as well, the function log is the only record. Without Sequenzy the function still writes the sheet.
 

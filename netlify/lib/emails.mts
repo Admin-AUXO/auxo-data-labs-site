@@ -1,8 +1,22 @@
+import { FOCUS } from "../../src/lib/auxo-score/cards.ts";
+import { BANDS } from "../../src/lib/auxo-score/scoring.ts";
+import type { Dimension } from "../../src/lib/auxo-score/types.ts";
+
 const SITE = "https://auxodata.com";
 const BOOKING = "https://calendar.app.google/aJmnvMS2uBbYPCgC7";
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
+
+const LINK = /[a-z][a-z\d+.-]*:\/\/|[\p{L}\p{M}\p{N}\p{S}_-][.\u3002][\p{L}\p{M}]{2,}|\d{1,3}(?:\.\d{1,3}){3}/iu;
+const hasLink = (text: string) => LINK.test(text.normalize("NFKC").replace(/\p{Cf}/gu, ""));
+
+export function splitName(name: unknown) {
+  const full = String(name ?? "").trim().slice(0, 120);
+  if (hasLink(full)) return { first: "", last: "" };
+  const [first, ...rest] = full.split(/\s+/);
+  return { first: first.slice(0, 40), last: rest.join(" ") };
+}
 
 const button = (href: string, text: string) =>
   `<p style="margin:28px 0"><a href="${href}" style="background:#a3e635;color:#0a0a0a;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px;display:inline-block">${esc(text)}</a></p>`;
@@ -17,40 +31,31 @@ const shell = (preview: string, inner: string) => `<!doctype html><html><body st
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#777;margin:18px 0 0">AUXO Data Labs · Dubai Internet City, UAE · <a href="${SITE}" style="color:#777">auxodata.com</a></p>
 </td></tr></table></body></html>`;
 
-export type ScoreEmail = {
-  name?: string;
-  total: number | string;
-  band: string;
-  bandLine?: string;
-  weakest?: string;
-  why?: string;
-  steps?: string[];
-  good?: string;
-};
-
-export function scoreReport(r: ScoreEmail) {
-  const apply = `${SITE}/apply/?${new URLSearchParams({ band: r.band.toLowerCase(), score: String(r.total) })}`;
-  const steps = (r.steps ?? []).slice(0, 5).map((s) => `<li style="margin:0 0 8px">${esc(s)}</li>`).join("");
-  const inner = `<h1 style="font-size:26px;line-height:1.2;margin:0 0 6px;color:#0a0a0a">Your AUXO Score: ${esc(r.total)}/100</h1>
-<p style="margin:0 0 20px;color:#555">Band: <b style="color:#0a0a0a">${esc(r.band)}</b></p>
-${r.bandLine ? `<p style="margin:0 0 20px">${esc(r.bandLine)}</p>` : ""}
-${r.weakest ? `<h2 style="font-size:18px;margin:28px 0 8px;color:#0a0a0a">Your first fix: ${esc(r.weakest)}</h2>
-${r.why ? `<p style="margin:0 0 14px">${esc(r.why)}</p>` : ""}
-${steps ? `<ol style="margin:0 0 14px;padding-left:20px">${steps}</ol>` : ""}
-${r.good ? `<p style="margin:0;color:#555"><b style="color:#0a0a0a">What good looks like:</b> ${esc(r.good)}</p>` : ""}` : ""}
+export function scoreReport(total: number, weakest: Dimension) {
+  const band = BANDS.find((b) => total >= b.min)!;
+  const focus = FOCUS[weakest];
+  const apply = `${SITE}/apply/?${new URLSearchParams({ band: band.name.toLowerCase(), score: String(total) })}`;
+  const steps = focus.steps.map((s) => `<li style="margin:0 0 8px">${esc(s)}</li>`).join("");
+  const inner = `<h1 style="font-size:26px;line-height:1.2;margin:0 0 6px;color:#0a0a0a">Your AUXO Score: ${total}/100</h1>
+<p style="margin:0 0 20px;color:#555">Band: <b style="color:#0a0a0a">${band.name}</b></p>
+<p style="margin:0 0 20px">${esc(band.line)}</p>
+<h2 style="font-size:18px;margin:28px 0 8px;color:#0a0a0a">Your first fix: ${weakest}</h2>
+<p style="margin:0 0 14px">${esc(focus.why)}</p>
+<ol style="margin:0 0 14px;padding-left:20px">${steps}</ol>
+<p style="margin:0;color:#555"><b style="color:#0a0a0a">What good looks like:</b> ${esc(focus.good)}</p>
 <h2 style="font-size:18px;margin:32px 0 8px;color:#0a0a0a">Want a second pair of eyes?</h2>
 <p style="margin:0">Apply for a data diagnostic: 30 minutes with Vignesh or Ajay. Bring the one number you don't trust, and leave with what to fix first. No charge.</p>
 ${button(apply, "Apply for a data diagnostic")}
 <p style="margin:0;color:#555">Questions about your result? Reply to this email. We read every reply.</p>`;
   return {
-    subject: `Your AUXO Score: ${r.total}/100 (${r.band})`,
-    preview: r.weakest ? `Your first fix is ${r.weakest}. Here's where to start.` : "Your result and where to start.",
+    subject: `Your AUXO Score: ${total}/100 (${band.name})`,
+    preview: `Your first fix is ${weakest}. Here's where to start.`,
     html: shell("Your result and where to start.", inner),
   };
 }
 
 export function applicationConfirmation(a: { name?: string }) {
-  const first = esc(String(a.name ?? "").trim().split(/\s+/)[0] || "there");
+  const first = esc(splitName(a.name).first || "there");
   const inner = `<h1 style="font-size:24px;line-height:1.25;margin:0 0 18px;color:#0a0a0a">Thanks, ${first}. Your application is in.</h1>
 <p style="margin:0 0 14px">Here's what happens next:</p>
 <ol style="margin:0 0 18px;padding-left:20px">
