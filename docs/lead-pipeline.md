@@ -21,9 +21,9 @@ UTM tags are captured on every page load (`captureUtm` in `src/lib/auxo-score/st
 | Variable | Value |
 |---|---|
 | `GOOGLE_SERVICE_ACCOUNT` | Full JSON of `~/.auxo/key.json` (owner's choice, 29 Oct 2026); impersonates admin@ for the Sheet |
-| `STRIPE_SECRET_KEY` | Stripe **test** key today; the owner swaps in the live key before the first real proposal |
+| `STRIPE_SECRET_KEY` | Stripe **test** key today; the owner swaps in the live key (from the Stripe dashboard) before the first real proposal |
 | `GOOGLE_IMPERSONATE` | `admin@auxodata.com` (default) |
-| `PIPELINE_SHEET_ID` | `<kept out of this public repo>` |
+| `PIPELINE_SHEET_ID` | ID of the pipeline Sheet. Take it from the Sheet's URL; it is not written here because this repo is public |
 | `SEQUENZY_API_KEY` | API key for the AUXO company in Sequenzy (not the Neurostellar one) |
 | `SEQUENZY_FROM` | `AUXO <hello@auxodata.com>` (auxodata.com is a verified Sequenzy sending domain) |
 | `SENTRY_DSN` | Key of the Sentry project `auxodata-site`, set 1 Jan 2027. `netlify/lib/report.mts` sends function errors to Sentry with emails, links and long ids removed. The `endpoint` tag names the function that failed; Sentry drops a tag called `function`. Every function is connected, `lead.mts` included. Use a key from the European Union organisation only: the privacy policy says the reports are stored there |
@@ -49,13 +49,11 @@ The newsletter goes to the `newsletter` tag only, as a Sequenzy campaign every 2
 
 ## Payments
 
-After a yes, Vignesh creates the proposal in the `auxo-google-workspace` repo with `npm run proposal -- --client "Acme" --email cfo@acme.com --covers "Deep-dive audit" --total 20000 --currency AED --deposit 50 --vat 5` in `auxo-google-workspace`. It adds a row to the pipeline sheet tab **Proposals** (status Approved) and prints a private link, `https://auxodata.com/pay/?p=P-YYMM-XXXXXXXX`, to put in the proposal email.
+After a yes, Vignesh creates the proposal in the `auxo-google-workspace` repo with `npm run proposal -- --client "Acme" --email cfo@acme.com --covers "Deep-dive audit" --total 20000 --currency AED --deposit 50 --vat 5`. It adds a row to the pipeline sheet tab **Proposals** (status Approved) and prints a private link, `https://auxodata.com/pay/?p=P-YYMM-XXXXXXXX`, to put in the proposal email.
 
 The page (noindex, not in the sitemap) shows the client, what the deposit covers, the reference, deposit, VAT and amount due, plus the exit, ownership and "Approved by Vignesh Ramesh" lines. The button creates a Stripe Checkout session for that proposal only; nothing is reusable or public. After payment, `/pay/thanks/` confirms the session with Stripe and marks the row Paid. Only rows with status Approved, Sent or Open can be paid. Build phases above a deposit go on Stripe invoices instead.
 
 `STRIPE_WEBHOOK_SECRET` signs the Stripe webhook at `/api/stripe-webhook` (events `checkout.session.completed` and `checkout.session.async_payment_succeeded`), which marks the row Paid even if the buyer never reaches the thanks page. Any project, such as Agent Readiness, is paid by adding a Proposals row; no per-project code.
-
-`STRIPE_SECRET_KEY` on Netlify is the **test** key today. Swap it for the live key (from the Stripe dashboard, by the owner) before the first real proposal.
 
 ## GA4 events
 

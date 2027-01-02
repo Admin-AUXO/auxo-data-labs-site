@@ -63,7 +63,7 @@ For Marketplace (`/marketplace/`):
 
 - Put proof earlier than most marketing teams are comfortable with.
 - Keep each section responsible for one job.
-- Alternate dense and light sections so the page has pacing.
+- Alternate dense and sparse sections so the page has pacing (night ground, at most one green band).
 - Repeat CTA intent without repeating the same copy mechanically.
 - Avoid stacking three abstract sections in a row.
 - Use industries, personas, or use cases only when they sharpen buyer self-selection.

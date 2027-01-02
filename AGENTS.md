@@ -30,7 +30,7 @@ Audience: sceptical founders, finance leads, operators and team heads at startup
 - The `astro-icon` allowlist in `astro.config.mjs` is exact — add an icon name there before using it, or the build fails.
 - Page-only CSS belongs in that page's frontmatter import, not global `main.css`.
 - View transitions are on, so bundled scripts run only once per full page load: initialise on `astro:page-load` (fires on first load and after every navigation) and clear timers on `astro:before-swap`. `src/layouts/BaseLayout.astro` re-applies `data-js` and `data-motion` on `<html>` in `astro:after-swap`; don't set those elsewhere.
-- Motion is on by default, and off by default for visitors whose OS asks for reduced motion. The footer toggle overrides both via the footer toggle (persisted in localStorage via `src/scripts/core/motion.ts`). Rich motion only runs under `html[data-motion="on"]` — gate any new animation behind it and read `motionEnabled()` in JS.
+- Motion is on by default, and off by default for visitors whose OS asks for reduced motion. The footer toggle overrides both (persisted in localStorage via `src/scripts/core/motion.ts`). Rich motion only runs under `html[data-motion="on"]` — gate any new animation behind it and read `motionEnabled()` in JS.
 - Push analytics events with `track()` from `src/scripts/analytics/track.ts` (AUXO Score events go through `scoreEvent()` in `src/lib/auxo-score/analytics.ts`). A new event needs a trigger and tag published in GTM `GTM-5TKFHDH5` before it reaches GA4.
 - `public/` bypasses the build pipeline — keep it standards-based and self-contained.
 - Section pattern: heading + lead stacked (`SectionHeader`) over a full-width grid. No eyebrow label above a heading. Headings are two-tone: the second sentence is lighter via `HighlightText soften`; `.hl-accent` is the accent colour. The home hero is text-only. Inner page heroes use `.page-hero` (title, then lead and buttons).
@@ -41,6 +41,7 @@ Audience: sceptical founders, finance leads, operators and team heads at startup
 - No glows, gradients, tinted halos or other decorative effects on cards or sections. Hierarchy comes from size, weight and the lime accent.
 - The homepage keeps Pricing and Stacks to one simple panel each with a link (`.explore`). Offer cards, the cost path and the stack line-up live on their own pages.
 - Type scale: hero h1 up to 4.5rem (home 5.5rem, How it works 5rem); section h2 `--text-3xl`; list and card titles `--text-xl` to `--text-3xl`; body `--text-base`, never below `--text-sm` for reading text. Headings h1 to h3 are weight 800 from `src/styles/base/typography.css`; the lighter second sentence is 500. Mono (`--font-mono`) is for data only (example tables, receipts, counters); labels are sans, sentence case.
+- Owner's preferences: premium and bold for a young startup, never gimmicky. Terse copy, one idea per line. Cards aligned with subgrid. Left/right splits only for the hero, the FAQ, and text beside an example (`Specimen`, `Receipt`). Founders appear on About only. No blog authors or dates.
 - Icons only on controls and functional links. No decorative icons, shapes in headings or oversized wordmarks. Hero titles stay under about 4.5rem.
 - How it works pins its three step cards as a stack (`.stack` / `.step`, CSS sticky). Each card must fit the screen when pinned: check at 1440x900 and 1440x740 after changing card content.
 
@@ -64,5 +65,5 @@ Audience: sceptical founders, finance leads, operators and team heads at startup
 ## Done means
 
 - Run the narrowest check that proves the change: `npm run lint` for code edits, `npm run build` for layout/routing/`public/` changes, `npm run test:unit` for AUXO Score logic, `npm run validate` for repo-wide work.
-- For layout or page-composition changes, also check desktop and mobile in the browser.
+- For layout or page-composition changes, also judge them from desktop and mobile screenshots before reporting done.
 - State what you verified and what you did not.

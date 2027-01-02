@@ -80,6 +80,9 @@ Env vars (set in Netlify, not committed; `.env.local` for local work):
 | Var | Used by |
 |---|---|
 | `GOOGLE_SERVICE_ACCOUNT`, `PIPELINE_SHEET_ID`, `SEQUENZY_API_KEY`, `SEQUENZY_FROM` | Netlify functions only (`/api/lead`, daily follow-ups). See `docs/lead-pipeline.md` |
+| `GOOGLE_IMPERSONATE`, `SEQUENZY_REPLY_TO` | Optional overrides for the same functions (`netlify/lib/services.mts`) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Deposit payments. See `docs/lead-pipeline.md` |
+| `SENTRY_DSN` | Function error reports (`netlify/lib/report.mts`) |
 | `PUBLIC_GTM_CONTAINER_ID` | Optional; `src/config/env.ts` defaults to `GTM-5TKFHDH5` |
 
 ## Analytics
